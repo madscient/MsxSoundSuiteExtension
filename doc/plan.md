@@ -12,6 +12,66 @@ master より先に公開側へ届く）。
 [`naming.md`](naming.md)、検証は [`verification.md`](verification.md)）。公開文書の
 英語版を作る道具は [`tools/doc/`](../tools/doc/README.md)。
 
+## v0.5.7 の次の版のリリース準備（2026-12-20）
+
+版の番号は未定（持ち主が決める）。きっかけは Y8960BasicExtension のセッションからの依頼
+（SendMessage、2026-12-20）。持ち主の言葉は、その依頼に引かれたもの：「Y8960カートリッジのRTL更新に
+伴って、MMBEが更新されたので、統合ROMのビルドとテストをして」「テストが終わったらコミットして、MSSEの
+セッションにリリース準備をしてもらって」。
+
+ピンは MMBE `b244643`、MABEL `3a41fa7`、Y8960 `611c27a` へ進めた。SFG `5c1684c`・MIDI `85b32c3`・
+Makoto `3586fd4` は v0.5.7 のままで、各 `origin/master` の先頭でもある。**`611c27a` は、ピンをコミットした
+時点で origin に無い。** ドラフトを出す前に、届いていることを見る（タグの push で、誰も取れないピンが
+公開側に出るため）。
+
+`docs/` は、`msx-music/` の `basic-reference.md`・`new-feature.md` と、`y8960/` の `hardware.md`・
+`msse-abi.md` の日英が `updated`。
+
+### ROM の変化（v0.5.7 の資産との比較）
+
+| | 違うバイト数 | 読み |
+|---|--:|---|
+| `y8960bas.rom` | 931 | バンク #0 に 914、#1 に 13（MMBE の `CALL PCM PLAY` と、起動時のミュートの解除）。#2・#4 に2ずつで、版文字列の日付 |
+| `mmbe.rom`・`mabel.rom` | 各2 | 版文字列の日付。`11 21`→`12 20` |
+| `sfg.rom`・`midi.rom`・`makoto.rom` | 0 | 同じもの |
+
+sha1：
+
+| | |
+|---|---|
+| `y8960bas.rom` | `153ed628762bff03178e803abbae20340a5ab4b1` |
+| `mmbe.rom` | `1f6cd3029dec95f71860d0a8a76a63bb1ea19fea` |
+| `mabel.rom` | `4e8024636b90eec4853ec53c77de74e9c64d675b` |
+| `sfg.rom` | `ae1f0cbd89113580d7947f1ef0975f2d2f3bc214` |
+| `midi.rom` | `e5157b12243163e22ed034fd359f736d610e07be` |
+| `makoto.rom` | `a0041b22c2805123782bfdbadc79ac963ab9739a` |
+
+### 確度
+
+- **確認済み** ―― Y8960 の側の `vendor/` のピン（MMBE `b244643`・MABEL `447aa9b`・SFG `af97a24`・MIDI
+  `20e6804`）で組むと、`y8960bas.rom` の sha1 が、Y8960BasicExtension が回帰（75 本）に使ったイメージの
+  `851f9124bbcf7aa9ccd08826ed01cba861dc0fc4` と一致した。リリースのイメージとの差は7バイトで、#2・#6・#8 の
+  版文字列の日付だけ
+- **確認済み** ―― ピンを戻して2回目を組み、6本とも1回目とバイトで一致した
+- **確認済み** ―― Y8960 の試験 `mute`・`switch`・`attach` を、リリースのイメージで走らせて失敗 0
+  （`OPENMSX_DIR` の openMSX、FS-A1FX）。この openMSX は、カートリッジ全体をミュートした状態で起動する
+- **確認済み** ―― v0.5.7 の資産の `y8960bas.rom` は、同じ openMSX の FS-A1FX では起動後もミュートのままで、
+  `CALL MUSIC` の音の振れが 0。FS-A1GT（turboR）では起動後に解けていて音が出る。ノートの「v0.5.7 は音が
+  出ない」の根拠
+- **確認済み** ―― 上流の openMSX の `master`（`264d6235d`、2026-12-20）で、`HRA_Y8960.xml` を最後に変えた
+  のは今も `f5d087499`（`git log`）。拡張定義のテンプレートは直さなくてよい
+- **兄弟の報告** ―― 回帰 75 本の結果、blueMSX+ での音の確認、`CALL PCM PLAY` の4機種の試験。こちらでは
+  走らせていない
+- **未検証** ―― 実機。全体に効くミュートは Y8960 カートリッジ v0.9.21 の RTL にまだ無く、止まるのは PCM だけ
+- **推測** ―― v0.9.20 より前のカートリッジで、turboR 以外の `CALL PCM PLAY` が `Illegal function call` に
+  なること（MMBE の記録。RTL を読んだだけ）。v0.9.21 までの実機で、turboR 以外の `CALL PCM PLAY` に雑音が
+  乗ること（同）。後の方はノートの下書きに入れず、持ち主に聞く
+
+### ノート
+
+下書きは `dist/notes-next.md`（コミットしない）。変更点は、turboR 以外での `CALL PCM PLAY`、起動時の
+ミュートの解除、文書の追記と訂正。
+
 ## v0.5.7 のリリース準備（2026-11-22）
 
 6本のピンを各 `origin/master` へ進め、`docs/` を同期した（コミット `318ad69`）。MMBE `98620e2`、
