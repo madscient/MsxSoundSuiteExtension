@@ -673,11 +673,11 @@ As a result, the three statements that existed only in the turbo R version are a
 
 | Statement | turbo R | Others |
 |---|---|---|
-| `CALL PCM PLAY` | Works | `Illegal function call` |
+| `CALL PCM PLAY` | Works | Works in the MSX Sound Suite cartridge build. `Illegal function call` in the replacement build |
 | `CALL PCM REC` | Works | `Illegal function call` |
 | `CALL PAUSE` | Works | `Illegal function call` |
 
-These three depend on the PCM entries and the system timer of the turbo R MAIN-ROM, so there is nothing that run-time branching can absorb.
+These three depend on the PCM entries and the system timer of the turbo R MAIN-ROM, so there is nothing that run-time branching can absorb. Only `CALL PCM PLAY` in the MSX Sound Suite cartridge build plays on the Y8960 cartridge's PCM on machines other than turbo R. The data format is the same as on turbo R, and data recorded with compression plays as it is. Y8960 cartridge v0.9.20 or later is required; with an earlier cartridge the result is `Illegal function call`.
 
 ---
 

@@ -359,7 +359,7 @@ An MML `@n` plays in the mode in effect when playback reaches that `@n`, not whe
 
 ### Statements for turbo R only
 
-The following three use the turbo R MAIN-ROM and the system timer. **The statement names are recognized on every machine, but on machines other than turbo R they give `Illegal function call` before reading the arguments.**
+The following three use the turbo R MAIN-ROM and the system timer. **The statement names are recognized on every machine, but on machines other than turbo R they give `Illegal function call` before reading the arguments.** The exception is `CALL PCM PLAY` in the MSX Sound Suite cartridge build, which [plays on the cartridge's PCM](#call-pcm-play-on-machines-other-than-turbo-r) on machines other than turbo R as well.
 
 ```
 CALL PCM PLAY(@<start address>, <end address>, <rate> [, S])
@@ -391,6 +391,7 @@ CALL PAUSE(<milliseconds>)
 
 - In the forms that take addresses, the range is `0000H`-`FFFFH` for main RAM and `00000H`-`1FFFFH` for VRAM. If the start is greater than the end, `Illegal function call`
 - The forms that take an array variable are for main RAM only, and `S` cannot be written. Keep the comma even when `<length>` is omitted. When omitted, it is the whole array; writing a length larger than the array gives `Illegal function call`
+- Playback by `CALL PCM PLAY` can be interrupted with `STOP`. Interrupts are stopped while it plays, so playback by `PLAY` does not advance
 - `<trigger level>` and `<compression>` are read only by `CALL PCM REC`
 - When adding `S` to `CALL PCM REC`, keep the commas even if `<trigger level>` and `<compression>` are omitted (`CALL PCM REC(@0, &H7FFF, 0, , , S)`). If the commas are omitted, `S` is read as the value of the trigger level (the variable `S`)
 - `CALL PAUSE` can be exited with `CTRL-STOP` while it is waiting
@@ -399,7 +400,7 @@ CALL PAUSE(<milliseconds>)
 
 ### Statements of the MSX Sound Suite cartridge build
 
-The ROM for the Y8960 cartridge adds statements that switch to the other sound BASIC extensions on the same cartridge, and `CALL MIXER`, which sets the cartridge's hardware mixer. The ROM used as a replacement for the built-in MSX-MUSIC does not take these names, so if nothing else takes them, the result is `Syntax error`.
+The ROM for the Y8960 cartridge adds statements that switch to the other sound BASIC extensions on the same cartridge, and `CALL MIXER`, which sets the cartridge's hardware mixer. The ROM used as a replacement for the built-in MSX-MUSIC does not take these names, so if nothing else takes them, the result is `Syntax error`. In addition, `CALL PCM PLAY` can be used on machines other than turbo R.
 
 #### Switching
 
@@ -429,9 +430,19 @@ Sets the overall volume of the cartridge's hardware mixer (master) and the outpu
 
 It can be used even when `CALL MUSIC` has not been executed. `CALL MUSIC` and `CALL MUSIC(-1)` do not touch the mixer, so the settings stay as they are.
 
-**The mixer applies only to the sound chips inside the cartridge, and so does the master.** Of what this BASIC extension plays, that means the OPLLEX and the SSGS. The volume of the internal PSG and of the internal OPLL does not change. The PSG sound chip plays on both the internal PSG and the SSGS, so even if the SSGS volume is set to 0, the sound of the internal PSG remains.
+**The mixer applies only to the sound chips inside the cartridge, and so does the master.** Of what this BASIC extension plays, that means the OPLLEX, the SSGS, and the cartridge's PCM played by `CALL PCM PLAY`. The PCM has no volume of its own; only the master applies to it. The volume of the internal PSG and of the internal OPLL does not change. The PSG sound chip plays on both the internal PSG and the SSGS, so even if the SSGS volume is set to 0, the sound of the internal PSG remains.
 
 **At startup, and when switching to this BASIC extension from another BASIC extension, all six become 128.** Startup includes a restart without a reset. When switching from this BASIC extension to another BASIC extension, the destination also sets all six to 128. Only when switching to MIDI Play BASIC Extension do the values stay as they are.
+
+#### `CALL PCM PLAY` on machines other than turbo R
+
+On machines other than turbo R, `CALL PCM PLAY` plays on the Y8960 cartridge's PCM. The syntax and the data format are [the same as on turbo R](#statements-for-turbo-r-only), and it can be used even when `CALL MUSIC` has not been executed.
+
+- **Y8960 cartridge v0.9.20 or later is required.** With an earlier cartridge, machines other than turbo R give `Illegal function call` before reading the arguments
+- On MSX1, the range with `S` is `0000H`-`3FFFH`. Beyond that, `Illegal function call`
+- `CALL PCM REC` and `CALL PAUSE` can be used only on turbo R
+
+On turbo R, it plays on the PCM of the machine, and the cartridge's PCM sounds at the same time.
 
 #### Using FM-BIOS at the same time
 

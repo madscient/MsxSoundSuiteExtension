@@ -175,11 +175,17 @@ This is for compatibility with the original MSX-AUDIO. An MSX-AUDIO cartridge re
 3. Stop the timer of the probed chip. If it were stopped after enabling, the writes that stop it would reach OPL2EX
 4. If none is there, set bit0 to 1. If one is there, leave it at 0
 
-INIT enables only bit0; it does not enable bit7 (TIMER). OPL2EX timer interrupts do not reach the MSX computer while bit7 is disabled ("Interrupts" in [`hardware.md`](hardware.md)), so they reach it only while a ROM that enables bit7 is switched in.
+INIT enables only bit0; it does not enable bit7 (TIMER). OPL2EX timer interrupts reach the MSX computer even while bit7 is disabled. The Enabler blocks only the response of the I/O ports, not interrupts ("Interrupts" in [`hardware.md`](hardware.md)).
 
 **When writing `7FFFh` anywhere other than INIT, first read `7FFFh`, and write bit0 back as read.** This applies both when enabling on being switched in and when setting back on handing over. For the other bits, do not use the value read; decide them yourself. `7FFFh` is the only readable register among the Enablers, and it is read with a ROM bank in BANK1, just as when it is written. `7FF6h` (I/O Enabler 1) has no such exception.
 
 **The case where another chip holds `C0h` (use together with an MSX-AUDIO cartridge) is not assumed.** In that case OPL2EX does not appear on the regular I/O ports, and what a ROM that plays OPL2EX writes to `C0h` reaches that chip.
+
+## Mute at startup
+
+The Y8960 cartridge is muted right after startup and right after a reset. This mute is bit1 of the control register (`A5h`) of the turboR-compatible PCM; 0 mutes and 1 unmutes. It applies not only to the PCM but to the cartridge's entire audio output.
+
+**ID 0's cartridge INIT unmutes the cartridge.** ID 0 is the ROM that is switched in at startup, so this INIT is the first to run among the participating ROMs.
 
 ## Digital Mixer
 

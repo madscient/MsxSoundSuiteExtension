@@ -671,11 +671,11 @@ MSX2+ 以前向けと turboR 向けの差は**すべて実行時分岐**に置�
 
 | ステートメント | turboR | それ以外 |
 |---|---|---|
-| `CALL PCM PLAY` | 動作する | `Illegal function call` |
+| `CALL PCM PLAY` | 動作する | MSX Sound Suite カートリッジ版は動作する。差し替え版は `Illegal function call` |
 | `CALL PCM REC` | 動作する | `Illegal function call` |
 | `CALL PAUSE` | 動作する | `Illegal function call` |
 
-この 3 つは turboR MAIN-ROM の PCM エントリとシステムタイマに依存するため、実行時分岐で吸収できるものが無い。
+この 3 つは turboR MAIN-ROM の PCM エントリとシステムタイマに依存するため、実行時分岐で吸収できるものが無い。MSX Sound Suite カートリッジ版の `CALL PCM PLAY` だけは、turboR 以外では Y8960 カートリッジの PCM で鳴らす。データの形式は turboR と同じで、圧縮して録音したものもそのまま鳴る。Y8960 カートリッジ v0.9.20 以降が要り、それより前のカートリッジでは `Illegal function call` になる。
 
 ---
 

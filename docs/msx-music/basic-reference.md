@@ -357,7 +357,7 @@ MML の `@n` は、PLAY 文を実行した時点ではなく、その `@n` ま�
 
 ### turboR 専用のステートメント
 
-次の3つは turboR の MAIN-ROM とシステムタイマを使う。**ステートメントの名前はどの機種でも認識されるが、turboR 以外では引数を読む前に `Illegal function call` になる。**
+次の3つは turboR の MAIN-ROM とシステムタイマを使う。**ステートメントの名前はどの機種でも認識されるが、turboR 以外では引数を読む前に `Illegal function call` になる。**例外は MSX Sound Suite カートリッジ版の `CALL PCM PLAY` で、turboR 以外でも[カートリッジの PCM で鳴らす](#turbor-以外での-call-pcm-play)。
 
 ```
 CALL PCM PLAY(@<開始アドレス>, <終了アドレス>, <レート> [, S])
@@ -389,6 +389,7 @@ CALL PAUSE(<ミリ秒>)
 
 - アドレスで指定する形は、メイン RAM なら `0000H`〜`FFFFH`、VRAM なら `00000H`〜`1FFFFH`。開始が終了より大きいと `Illegal function call`
 - 配列変数で指定する形はメイン RAM だけで、`S` は書けない。`<長さ>` は省いてもカンマは残す。省くと配列全体になり、配列の大きさを超える長さを書くと `Illegal function call`
+- `CALL PCM PLAY` の再生は `STOP` で中断できる。再生している間は割り込みが止まるので、`PLAY` の演奏は進まない
 - `<トリガレベル>` と `<圧縮>` は `CALL PCM REC` だけが読む
 - `CALL PCM REC` で `S` を付けるときは、`<トリガレベル>` と `<圧縮>` を省いてもカンマは残す（`CALL PCM REC(@0, &H7FFF, 0, , , S)`）。カンマを省くと `S` はトリガレベルの値（変数 `S`）として読まれる
 - `CALL PAUSE` は待っている間 `CTRL-STOP` で抜けられる
@@ -397,7 +398,7 @@ CALL PAUSE(<ミリ秒>)
 
 ### MSX Sound Suite カートリッジ版のステートメント
 
-Y8960 カートリッジ向けの ROM には、同じカートリッジに載っている他の音源拡張BASIC へ切り替えるステートメントと、カートリッジのミキサーを設定する `CALL MIXER` が加わる。本体内蔵 MSX-MUSIC の差し替えとして使う ROM はこれらの名前を引き受けないので、他に引き受けるものが無ければ `Syntax error` になる。
+Y8960 カートリッジ向けの ROM には、同じカートリッジに載っている他の音源拡張BASIC へ切り替えるステートメントと、カートリッジのミキサーを設定する `CALL MIXER` が加わる。本体内蔵 MSX-MUSIC の差し替えとして使う ROM はこれらの名前を引き受けないので、他に引き受けるものが無ければ `Syntax error` になる。また、`CALL PCM PLAY` が turboR 以外の機種でも使える。
 
 #### 切り替え
 
@@ -427,9 +428,19 @@ CALL MIDI
 
 `CALL MUSIC` を実行していない状態でも使える。`CALL MUSIC` と `CALL MUSIC(-1)` はミキサーに触らないので、設定はそのまま残る。
 
-**ミキサーが掛かるのはカートリッジの中の音源だけで、マスターも同じ。**この拡張BASIC が鳴らすもののうちでは OPLLEX と SSGS にあたる。本体 PSG と、本体に内蔵された OPLL の音量は変わらない。PSG 音源は本体 PSG と SSGS の両方で鳴るので、SSGS の音量を 0 にしても本体 PSG の音は残る。
+**ミキサーが掛かるのはカートリッジの中の音源だけで、マスターも同じ。**この拡張BASIC が鳴らすもののうちでは OPLLEX と SSGS、それに `CALL PCM PLAY` で鳴らすカートリッジの PCM にあたる。PCM に個別の音量は無く、マスターだけが掛かる。本体 PSG と、本体に内蔵された OPLL の音量は変わらない。PSG 音源は本体 PSG と SSGS の両方で鳴るので、SSGS の音量を 0 にしても本体 PSG の音は残る。
 
 **起動したときと、他の拡張BASIC からこの拡張BASIC に切り替えたときは、6つとも 128 になる。** 起動にはリセットを伴わない再起動も含む。この拡張BASIC から他の拡張BASIC に切り替えたときも、切り替えた先が6つとも 128 にする。MIDI Play BASIC Extension に切り替えたときだけは、値がそのまま残る。
+
+#### turboR 以外での `CALL PCM PLAY`
+
+turboR 以外の機種では、`CALL PCM PLAY` は Y8960 カートリッジの PCM で鳴らす。書き方とデータの形式は[turboR と同じ](#turbor-専用のステートメント)で、`CALL MUSIC` を実行していない状態でも使える。
+
+- **Y8960 カートリッジ v0.9.20 以降が要る。**それより前のカートリッジでは、turboR 以外は引数を読む前に `Illegal function call` になる
+- MSX1 で `S` を付けるときの範囲は `0000H`〜`3FFFH`。超えると `Illegal function call`
+- `CALL PCM REC` と `CALL PAUSE` は turboR でしか使えない
+
+turboR では本体の PCM で鳴らし、カートリッジの PCM も同時に鳴る。
 
 #### FM-BIOS との併用
 

@@ -176,7 +176,7 @@ Same layout as YM2151, with no Y8960 additions. The specification's sheet lists 
 
 ## Interrupts
 
-The MSX-TIMER and the OPL2 built-in timer can generate interrupts. Neither reaches the MSX computer unless bit7 of I/O Enabler 2 is open. The OPM timer can also raise interrupts (see above).
+The MSX-TIMER and the OPL2 built-in timer can generate interrupts. The OPM timer can also raise interrupts (see above). **The I/O Enabler does not block interrupts.** It blocks only the response of the I/O ports, and interrupts reach the MSX computer even while it is closed. Whether an interrupt is raised is decided by the registers of each chip (per the RTL of Y8960_Cartridge v0.9.21).
 
 ### MSX-TIMER
 
