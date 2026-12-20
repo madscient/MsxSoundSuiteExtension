@@ -20,9 +20,9 @@ master より先に公開側へ届く）。
 セッションにリリース準備をしてもらって」。
 
 ピンは MMBE `b244643`、MABEL `3a41fa7`、Y8960 `611c27a` へ進めた。SFG `5c1684c`・MIDI `85b32c3`・
-Makoto `3586fd4` は v0.5.7 のままで、各 `origin/master` の先頭でもある。**`611c27a` は、ピンをコミットした
-時点で origin に無い。** ドラフトを出す前に、届いていることを見る（タグの push で、誰も取れないピンが
-公開側に出るため）。
+Makoto `3586fd4` は v0.5.7 のままで、各 `origin/master` の先頭でもある。6本とも origin から取れる（**確認済み**、
+2026-12-21 に `git merge-base --is-ancestor`）。Y8960 の `origin/master` の先頭は `07ea2f4` で、`611c27a` との
+差は `tools/emu/run.py` だけ。ROM も文書も変わらないので進めない。
 
 `docs/` は、`msx-music/` の `basic-reference.md`・`new-feature.md` と、`y8960/` の `hardware.md`・
 `msse-abi.md` の日英が `updated`。
