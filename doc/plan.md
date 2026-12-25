@@ -12,6 +12,42 @@ master より先に公開側へ届く）。
 [`naming.md`](naming.md)、検証は [`verification.md`](verification.md)）。公開文書の
 英語版を作る道具は [`tools/doc/`](../tools/doc/README.md)。
 
+## turboR の負荷の数字の測り直し（計画、2026-12-26。未着手）
+
+**持ち主の指示を待つ。** 同じマシンで別のセッションが重い測定をしているので、後にする（持ち主、
+2026-12-26）。組むのも測るのも、それが終わってから。待っていた PR は2本とも出た（openMSX/openMSX の
+#2395、Hesoten/blueMSX-plus の #264）。
+
+測り直す理由と対象の3か所は、v0.5.8 の節の「turboR の負荷の数字を測り直す候補」にある。
+
+### 先に openMSX を入れ替える
+
+- **確認済み** ―― ドラフトを出したマシンの `OPENMSX_DIR` の exe（sha1 `5a197108…`、2026-12-20 に組んだもの）の
+  元は openMSX_Y8960 の `0a8b97d77`（そのリポジトリの記録）で、上流の次のコミットを含まない
+  （`git merge-base --is-ancestor`、2026-12-26）。このまま測ると、比べたい変更が抜けた数字になる
+  - `9ff0b4e23` R800: external slots take 3 wait cycles on the 3.5MHz bus
+  - `606ce5e10` R800: a refresh takes 28 cycles with the code in an external slot
+  - `b0b7e37e8` R800: apply the DRAM mode to the pages that are already visible
+- **確認済み** ―― 3つとも、openMSX_Y8960 の `origin/main`（`ea36f7eb1`）と、約 1.3 倍を測った exe の元の
+  `96da4af48` には入っている。上流の PR のマージは待たなくてよい
+- **推測** ―― 約 1.3 倍の原因がこの変更であること（Y8960BasicExtension の記録。片方ずつ外しては測っていない）
+
+### 手順
+
+1. openMSX_Y8960 のセッションが今の `main` を組み、`OPENMSX_DIR` に置く。兄弟も共用する場所なので、
+   使っているセッションが無いときに替える。exe の sha1 を控える
+2. 兄弟3本が、各リポジトリの `tools/emu/tcl/cpuload.tcl` で測り直す。刻みは `--tick vsync` と `--tick timer`。
+   結果に exe の sha1 を添える
+   - MakotoBasicExtension・MsxAudioBasicExtensionLite：表の turboR の2行ずつ
+   - MidiPlayBasicExtension：「16声部で +25%」の1か所。turboR 内蔵の MSX-MIDI（FS-A1GT）
+3. 値が変わったら、各リポジトリで日英の文書を直す。こちらはピンを進めて `sync_docs.py` を回す。公開した
+   v0.5.8 は触らず、次の版に入れる
+
+### 決まっていないこと
+
+- **兄弟への頼み方。** 依頼文を置く案を出した。測る条件と exe の sha1 を1か所に書け、拾う時機がずれても
+  条件が揃う。持ち主はまだ選んでいない。再開するときに聞く
+
 ## v0.5.8 のリリース準備（2026-12-20）
 
 版の番号は持ち主が決めた。きっかけは Y8960BasicExtension のセッションからの依頼
@@ -109,8 +145,7 @@ RTL が直った時点で公開するか、openMSX と blueMSX の PR が入る�
 - ROM は今のドラフトのまま使う。組み直さず、タグも動かさない
 - `hardware.md` を直った RTL に追従させる作業は、v0.5.8 に入れない。次の版以降に回す
 - openMSX と blueMSX の PR が入るのは待たない（待つかどうかの言葉は無く、2026-12-26 のリリースの指示をそう読んだ）
-- turboR の負荷の数字の測り直し（下記）は、openMSX と blueMSX の PR を出した後にやる。それまで待つ
-  （2026-12-26）。頼み方はそのとき持ち主に聞く
+- turboR の負荷の数字の測り直し（下記）は、公開した後にやる。計画は上の「turboR の負荷の数字の測り直し」の節
 
 「公開の前に見ること」の結果：
 
