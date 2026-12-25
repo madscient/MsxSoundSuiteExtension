@@ -122,6 +122,12 @@ RTL が直った時点で公開するか、openMSX と blueMSX の PR が入る�
   Y8960（`f6571fe`）で、差は `doc/` と `tools/emu/run.py` だけ（**確認済み**、`git diff --stat`）
 - **確認済み** ―― ドラフトの資産8点の SHA256 が、手元のパッケージのものと一致（2026-12-26）
 
+2026-12-26 00:11（JST）に公開した。公開の前に `master` を `f64d4c4` まで push した。
+
+- **確認済み** ―― 公開後、`gh release list` で Latest、資産8点、`isDraft=false`・`isPrerelease=false`、
+  リリースページが HTTP 200、タグは `git ls-remote` で `c4ef376`。資産8点を落とし直し、手元のパッケージと
+  `cmp` で一致。本文は公開の前後で同じ
+
 ここから「turboR の負荷の数字を測り直す候補」までは、公開の引継ぎ `doc/handoff-v0.5.8.md`（枝
 `handoff/v0.5.8` の `5d28014`。写した後に枝は消す）から写した。書いたのは、ドラフトを出したのとは別の
 マシンのセッション。
